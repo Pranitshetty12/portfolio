@@ -1,0 +1,124 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ── Palette: warm paper, near-black ink, one print-red accent ───────────── */
+:root {
+  --paper: #f3f0e8;
+  --card: #f8f6f0;
+  --soft: #e7e3d9;
+  --ink: #171614;
+  --muted: #66615a; /* 5.3:1 on paper */
+  --rule: rgb(23 22 20 / 0.13);
+  --rule-strong: rgb(23 22 20 / 0.28);
+  --dot: rgb(23 22 20 / 0.16);
+  --accent: #bf3a10; /* 5.0:1 on paper */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.dark {
+  --paper: #0e0d0c;
+  --card: #151412;
+  --soft: #1f1d1a;
+  --ink: #ebe7de;
+  --muted: #9c978d; /* 6.6:1 on paper */
+  --rule: rgb(235 231 222 / 0.12);
+  --rule-strong: rgb(235 231 222 / 0.26);
+  --dot: rgb(235 231 222 / 0.14);
+  --accent: #f07447; /* 6.8:1 on paper */
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-card: var(--card);
+  --color-soft: var(--soft);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-rule: var(--rule);
+  --color-rule-strong: var(--rule-strong);
+  --color-accent: var(--accent);
+
+  --font-serif: 'Newsreader', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    background: var(--paper);
+  }
+
+  body {
+    @apply min-h-screen bg-paper font-serif text-ink antialiased;
+    font-optical-sizing: auto;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: var(--accent);
+    color: var(--paper);
+  }
+
+  section[id] {
+    scroll-margin-top: 2rem;
+  }
+}
+
+/* ── Theme change: a short cross-fade (View Transitions), with a colour-transition fallback ── */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 260ms;
+  animation-timing-function: var(--ease-out);
+}
+
+html.theme-fading,
+html.theme-fading * {
+  transition:
+    background-color 260ms var(--ease-out),
+    border-color 260ms var(--ease-out),
+    color 260ms var(--ease-out) !important;
+}
+
+/* ── Static dot grid (a still stand-in for Magic UI's flickering grid) ── */
+@utility dot-grid {
+  background-image: radial-gradient(circle at center, var(--dot) 1px, transparent 1.3px);
+  background-size: 14px 14px;
+  background-position: center top;
+}
+
+/* ── Links: underline draws in from the left and leaves to the right ── */
+@utility link {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: 100% 100%;
+  background-size: 0% 1px;
+  padding-bottom: 0.06em;
+  transition:
+    background-size 220ms var(--ease-out),
+    color 160ms var(--ease-out);
+
+  @media (hover: hover) {
+    &:hover {
+      background-position: 0% 100%;
+      background-size: 100% 1px;
+    }
+  }
+  &:focus-visible {
+    background-position: 0% 100%;
+    background-size: 100% 1px;
+  }
+}
+
+@utility focus-ring {
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+  }
+}
