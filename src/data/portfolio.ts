@@ -11,6 +11,16 @@ export const portfolio: Portfolio = {
   firstName: 'Pranit',
   lastName: 'Shetty',
 
+  // Typed out one after another under your name (with a blinking cursor).
+  // Add, remove or reorder words; an empty list [] hides the line.
+  typingWords: [
+    'hello, world',
+    '01001000 01101001', // "Hi" in binary
+    '0x48656C6C6F', // "Hello" in hex
+    '127.0.0.1:3000',
+    'HTTP/1.1 200 OK',
+  ],
+
   // PLACEHOLDER — one sentence that introduces you.
   introduction:
     'I build software, with a particular interest in AI, distributed systems and backend engineering.',
@@ -21,6 +31,9 @@ export const portfolio: Portfolio = {
 
   email: 'pranitshetty65@gmail.com',
   githubUrl: 'https://github.com/Pranitshetty12',
+
+  // The pixel robot sitting on the bottom dock. Set to false to remove it.
+  pet: true,
 
   // Empty = no resume links anywhere. To add one, either:
   //   1. put your PDF at public/resume.pdf and set resumeUrl: '/resume.pdf', or

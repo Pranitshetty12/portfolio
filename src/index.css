@@ -3,16 +3,18 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ── Palette: warm paper, near-black ink, one print-red accent ───────────── */
+/* Light theme: warm parchment (low glare), warm brown-black text, strong contrast. */
 :root {
-  --paper: #f3f0e8;
-  --card: #f8f6f0;
-  --soft: #e7e3d9;
-  --ink: #171614;
-  --muted: #66615a; /* 5.3:1 on paper */
-  --rule: rgb(23 22 20 / 0.13);
-  --rule-strong: rgb(23 22 20 / 0.28);
-  --dot: rgb(23 22 20 / 0.16);
-  --accent: #bf3a10; /* 5.0:1 on paper */
+  --paper: #ede3d1;
+  --card: #f3ebdd;
+  --soft: #e1d5c0;
+  --ink: #1f1710;
+  --muted: #574837; /* 6.9:1 on paper */
+  --rule: rgb(70 45 20 / 0.16);
+  --rule-strong: rgb(70 45 20 / 0.32);
+  --dot: rgb(70 45 20 / 0.18);
+  --accent: #a8340d; /* 5.5:1 on paper */
+  --ok: #2a6a2f; /* boot-log "OK" green, 5.4:1 on paper */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
@@ -26,6 +28,7 @@
   --rule-strong: rgb(235 231 222 / 0.26);
   --dot: rgb(235 231 222 / 0.14);
   --accent: #f07447; /* 6.8:1 on paper */
+  --ok: #5fcf7a; /* 9.6:1 on paper */
 }
 
 @theme inline {
@@ -37,6 +40,7 @@
   --color-rule: var(--rule);
   --color-rule-strong: var(--rule-strong);
   --color-accent: var(--accent);
+  --color-ok: var(--ok);
 
   --font-serif: 'Newsreader', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -116,9 +120,127 @@ html.theme-fading * {
   }
 }
 
+/* ── Blinking terminal cursor used by the typing line under the name ── */
+.cursor-blink {
+  animation: caret-blink 1s step-end infinite;
+}
+
+@keyframes caret-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+
+/* ── Pixel pets: occasional blink, tail flick, antenna pulse; hop when poked ── */
+.pet-blink {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pet-blink 5.5s infinite;
+}
+@keyframes pet-blink {
+  0%,
+  93%,
+  100% {
+    transform: scaleY(1);
+  }
+  95% {
+    transform: scaleY(0.15);
+  }
+}
+
+.pet-bob {
+  animation: pet-bob 2.6s ease-in-out infinite;
+}
+@keyframes pet-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+/* Right arm: down by default; while talking it alternates up/down = a wave. */
+.arm-up {
+  opacity: 0;
+}
+.pet-waving .arm-up {
+  animation: wave-up 0.5s step-end infinite;
+}
+.pet-waving .arm-down {
+  animation: wave-down 0.5s step-end infinite;
+}
+@keyframes wave-up {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+@keyframes wave-down {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.pet-antenna {
+  animation: pet-antenna 2.4s step-end infinite;
+}
+@keyframes pet-antenna {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.25;
+  }
+}
+
+.pet-hop {
+  animation: pet-hop 420ms var(--ease-out);
+}
+@keyframes pet-hop {
+  0% {
+    transform: translateY(0);
+  }
+  35% {
+    transform: translateY(-9px);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-old(root),
   ::view-transition-new(root) {
     animation: none;
+  }
+  .cursor-blink,
+  .pet-blink,
+  .pet-bob,
+  .pet-antenna,
+  .pet-hop {
+    animation: none;
+  }
+  /* no waving: just raise the arm while it talks */
+  .pet-waving .arm-up {
+    animation: none;
+    opacity: 1;
+  }
+  .pet-waving .arm-down {
+    animation: none;
+    opacity: 0;
   }
 }

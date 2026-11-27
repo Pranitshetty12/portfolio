@@ -16,11 +16,11 @@ function LinkBadge({ link, onImage }: { link: ProjectLink; onImage: boolean }) {
       rel="noopener noreferrer"
       className={
         onImage
-          ? 'inline-flex items-center gap-1.5 rounded-md bg-black px-2.5 py-0.5 font-mono text-xs font-medium text-white transition-colors hover:bg-black/80 focus-ring'
-          : 'inline-flex items-center gap-1.5 rounded-md bg-ink px-2.5 py-0.5 font-mono text-xs font-medium text-paper transition-colors hover:bg-ink/85 focus-ring'
+          ? 'inline-flex items-center gap-1.5 rounded-md bg-black px-2.5 py-1 font-mono text-[0.8125rem] font-medium text-white transition-colors hover:bg-black/80 focus-ring'
+          : 'inline-flex items-center gap-1.5 rounded-md bg-ink px-2.5 py-1 font-mono text-[0.8125rem] font-medium text-paper transition-colors hover:bg-ink/85 focus-ring'
       }
     >
-      {link.icon === 'github' ? <GithubIcon className="size-3" /> : <Globe className="size-3" />}
+      {link.icon === 'github' ? <GithubIcon className="size-3.5" /> : <Globe className="size-3.5" />}
       {link.label}
     </a>
   );
@@ -61,11 +61,11 @@ function ProjectCard({ project }: { project: Project }) {
       <div className="flex flex-1 flex-col gap-3 p-6">
         <div className="flex items-start justify-between gap-2">
           <div className="flex flex-col gap-1">
-            <h3 className="text-lg font-semibold leading-tight">{project.title}</h3>
+            <h3 className="text-xl font-semibold leading-tight">{project.title}</h3>
             <div className="flex items-center gap-2">
-              {project.year && <p className="font-mono text-xs text-muted">{project.year}</p>}
+              {project.year && <p className="font-mono text-[0.8125rem] text-ink/70">{project.year}</p>}
               {project.sample && (
-                <span className="rounded-md border border-accent/40 bg-accent/10 px-1.5 font-mono text-[10px] uppercase tracking-wide text-accent">
+                <span className="rounded-md border border-accent/40 bg-accent/10 px-1.5 font-mono text-[11px] font-medium uppercase tracking-wide text-accent">
                   Sample
                 </span>
               )}
@@ -85,7 +85,9 @@ function ProjectCard({ project }: { project: Project }) {
         </div>
 
         {project.description && (
-          <p className="flex-1 text-pretty text-sm leading-relaxed text-muted">{project.description}</p>
+          <p className="flex-1 text-pretty text-base font-[450] leading-[1.7] text-ink/80">
+            {project.description}
+          </p>
         )}
 
         {!hasImage && links.length > 0 && (
@@ -101,7 +103,7 @@ function ProjectCard({ project }: { project: Project }) {
             {technologies.map((t) => (
               <li
                 key={t}
-                className="inline-flex h-6 w-fit items-center rounded-md border border-rule px-2 font-mono text-[11px] font-medium text-ink"
+                className="inline-flex h-7 w-fit items-center rounded-md border border-rule px-2.5 font-mono text-xs font-medium text-ink/90"
               >
                 {t}
               </li>
@@ -113,18 +115,18 @@ function ProjectCard({ project }: { project: Project }) {
   );
 }
 
-export function ProjectsSection({ projects, delay }: { projects: Project[]; delay: number }) {
+export function ProjectsSection({ projects }: { projects: Project[] }) {
   return (
-    <section id="projects" aria-labelledby="projects-title">
-      <div className="flex min-h-0 flex-col gap-y-8">
-        <BlurFade delay={delay} inView>
-          <div className="flex flex-col gap-y-4">
+    <section id="projects" aria-labelledby="projects-title" className="mt-4">
+      <div className="flex min-h-0 flex-col gap-y-5">
+        <BlurFade inView>
+          <div className="flex flex-col gap-y-3">
             <SectionPill>My Projects</SectionPill>
-            <div className="flex flex-col items-center justify-center gap-y-3">
+            <div className="flex flex-col items-center justify-center gap-y-1.5">
               <h2 id="projects-title" className="text-3xl font-bold tracking-tight sm:text-4xl">
                 Check out my latest work
               </h2>
-              <p className="text-balance text-center text-muted md:text-lg/relaxed">
+              <p className="text-balance text-center text-[1.0625rem] font-[450] text-ink/75 md:text-lg/relaxed">
                 A selection of things I&rsquo;ve built.
               </p>
             </div>
@@ -133,7 +135,7 @@ export function ProjectsSection({ projects, delay }: { projects: Project[]; dela
 
         <div className="mx-auto grid max-w-[800px] auto-rows-fr grid-cols-1 gap-3 sm:grid-cols-2">
           {projects.map((project, i) => (
-            <BlurFade key={`${project.title}-${i}`} delay={delay + 0.04 + i * 0.05} inView className="h-full">
+            <BlurFade key={`${project.title}-${i}`} delay={0.1 + (i % 2) * 0.18} inView className="h-full">
               <ProjectCard project={project} />
             </BlurFade>
           ))}

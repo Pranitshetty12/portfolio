@@ -8,7 +8,7 @@ function applyTheme(theme: Theme) {
   root.style.colorScheme = theme;
   document
     .querySelector('meta[name="theme-color"]')
-    ?.setAttribute('content', theme === 'dark' ? '#0e0d0c' : '#f3f0e8');
+    ?.setAttribute('content', theme === 'dark' ? '#0e0d0c' : '#ede3d1');
   try {
     localStorage.setItem('theme', theme);
   } catch {

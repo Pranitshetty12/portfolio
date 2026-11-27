@@ -38,22 +38,23 @@ function CopyEmail({ email }: { email: string }) {
   );
 }
 
-export function ContactSection({ delay, resumeHref }: { delay: number; resumeHref?: string }) {
+export function ContactSection({ resumeHref }: { resumeHref?: string }) {
   const { email, githubUrl } = portfolio;
   const hasEmail = isEmail(email);
   const hasGithub = isUsableUrl(githubUrl);
 
   return (
     <section id="contact" aria-labelledby="contact-title">
-      <BlurFade delay={delay} inView>
-        <div className="relative overflow-hidden rounded-xl border border-rule bg-card px-6 py-10 sm:p-10">
+      {/* amount 0.5: resets once less than half is on screen, so a short scroll up replays it */}
+      <BlurFade inView amount={0.5}>
+        <div className="relative overflow-hidden rounded-xl border border-rule bg-card px-6 py-7 sm:px-10 sm:py-8">
           {/* still dot grid fading down from the top edge */}
           <div
             aria-hidden="true"
             className="dot-grid pointer-events-none absolute inset-x-0 top-0 h-1/2 [mask-image:linear-gradient(to_bottom,black,transparent)]"
           />
 
-          <div className="relative flex flex-col items-center gap-4 text-center">
+          <div className="relative flex flex-col items-center gap-3 text-center">
             <span className="rounded-xl border border-ink bg-ink px-4 py-1 font-mono text-sm font-medium text-paper">
               Contact
             </span>

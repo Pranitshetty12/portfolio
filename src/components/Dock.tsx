@@ -13,7 +13,16 @@ import { cn } from '../lib/utils';
 const DockContext = createContext<MotionValue<number> | null>(null);
 
 /** Bottom navigation dock. Icons near the pointer grow (macOS-style magnification). */
-export function Dock({ children, label }: { children: ReactNode; label: string }) {
+export function Dock({
+  children,
+  label,
+  pet,
+}: {
+  children: ReactNode;
+  label: string;
+  /** Something that sits on top of the dock (the robot pet). */
+  pet?: ReactNode;
+}) {
   const mouseX = useMotionValue(Infinity);
   const reduce = useReducedMotion();
 
@@ -26,6 +35,7 @@ export function Dock({ children, label }: { children: ReactNode; label: string }
         className="pointer-events-auto relative mx-auto flex h-14 w-fit items-end gap-2 rounded-full border border-rule bg-card/90 p-2 shadow-[0_0_10px_3px] shadow-ink/5 backdrop-blur-3xl"
       >
         <DockContext.Provider value={mouseX}>{children}</DockContext.Provider>
+        {pet}
       </nav>
     </div>
   );
@@ -44,12 +54,15 @@ export function DockItem({
   href,
   onClick,
   external,
+  tooltipSide = 'top',
   children,
 }: {
   label: string;
   href?: string;
   onClick?: () => void;
   external?: boolean;
+  /** Where the label appears: above the button (default) or to its right. */
+  tooltipSide?: 'top' | 'right';
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -93,11 +106,21 @@ export function DockItem({
       <span
         aria-hidden="true"
         className={cn(
-          'pointer-events-none absolute bottom-full left-1/2 mb-2 -translate-x-1/2 whitespace-nowrap rounded-xl bg-ink px-4 py-2 font-mono text-xs text-paper',
+          // Hover labels only on devices that can hover (no stray labels after a tap on phones).
+          'pointer-events-none absolute z-30 whitespace-nowrap rounded-xl bg-ink px-4 py-2 font-mono text-xs text-paper [@media(hover:none)]:hidden',
           'shadow-[0_10px_40px_-10px_rgba(0,0,0,0.3)] dark:shadow-[0_10px_40px_-10px_rgba(0,0,0,0.5)]',
-          'translate-y-1 scale-95 opacity-0 transition-[opacity,transform] duration-150 ease-[var(--ease-out)]',
-          'group-hover:translate-y-0 group-hover:scale-100 group-hover:opacity-100',
-          'group-has-[:focus-visible]:translate-y-0 group-has-[:focus-visible]:scale-100 group-has-[:focus-visible]:opacity-100',
+          'scale-95 opacity-0 transition-[opacity,transform] duration-150 ease-[var(--ease-out)]',
+          'group-hover:scale-100 group-hover:opacity-100',
+          'group-has-[:focus-visible]:scale-100 group-has-[:focus-visible]:opacity-100',
+          tooltipSide === 'right'
+            ? [
+                'left-full top-1/2 ml-3 -translate-y-1/2 -translate-x-1',
+                'group-hover:translate-x-0 group-has-[:focus-visible]:translate-x-0',
+              ].join(' ')
+            : [
+                'bottom-full left-1/2 mb-2 -translate-x-1/2 translate-y-1',
+                'group-hover:translate-y-0 group-has-[:focus-visible]:translate-y-0',
+              ].join(' '),
         )}
       >
         {label}

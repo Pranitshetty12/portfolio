@@ -11,12 +11,17 @@ import { ProjectsSection } from './components/ProjectList';
 import { ContactSection } from './components/Contact';
 import { Dock, DockItem, DockSeparator } from './components/Dock';
 import { GithubIcon } from './components/icons';
+import { RobotPet } from './components/PixelPet';
 
 export default function App() {
   const { theme, toggle } = useTheme();
   const projects = getVisibleProjects(portfolio.projects);
   const skills = (portfolio.skills ?? []).filter((s) => s.trim());
-  const hasAbout = portfolio.about.trim() !== '';
+  // Intro sentence + About text, shown together as one short paragraph.
+  const aboutText = [portfolio.introduction, portfolio.about]
+    .map((s) => s.trim())
+    .filter(Boolean)
+    .join(' ');
   const hasEmail = isEmail(portfolio.email);
   const hasGithub = isUsableUrl(portfolio.githubUrl);
   const resumeState = useFileAvailable(portfolio.resumeUrl);
@@ -39,30 +44,28 @@ export default function App() {
           className="dot-grid pointer-events-none absolute inset-x-0 top-0 z-0 h-[100px] [mask-image:linear-gradient(to_bottom,black,transparent)]"
         />
 
-        <div className="relative z-10 mx-auto max-w-2xl px-6 py-12 pb-24 sm:py-24">
-          <main id="main" className="relative flex min-h-dvh flex-col gap-14">
+        <div className="relative z-10 mx-auto max-w-2xl px-6 py-10 pb-24 sm:py-16 sm:pb-28">
+          <main id="main" className="relative flex min-h-dvh flex-col gap-10">
             <Hero />
 
-            {hasAbout && (
-              <section id="about" aria-labelledby="about-title">
-                <div className="flex min-h-0 flex-col gap-y-4">
-                  <BlurFade delay={BLUR_FADE_DELAY * 3}>
-                    <h2 id="about-title" className="text-xl font-bold">
-                      About
-                    </h2>
-                  </BlurFade>
-                  <BlurFade delay={BLUR_FADE_DELAY * 4}>
-                    <p className="max-w-full text-pretty leading-relaxed text-muted">{portfolio.about}</p>
-                  </BlurFade>
-                </div>
+            {aboutText && (
+              <section id="about" aria-labelledby="about-title" className="-mt-3">
+                <BlurFade delay={BLUR_FADE_DELAY * 3} className="flex flex-col gap-y-2">
+                  <h2 id="about-title" className="text-[1.375rem] font-bold">
+                    About
+                  </h2>
+                  <p className="max-w-[600px] text-pretty text-base font-[450] leading-[1.7] text-ink/80 sm:text-lg">
+                    {aboutText}
+                  </p>
+                </BlurFade>
               </section>
             )}
 
             {skills.length > 0 && (
               <section id="skills" aria-labelledby="skills-title">
-                <div className="flex min-h-0 flex-col gap-y-4">
+                <div className="flex min-h-0 flex-col gap-y-3">
                   <BlurFade delay={BLUR_FADE_DELAY * 5}>
-                    <h2 id="skills-title" className="text-xl font-bold">
+                    <h2 id="skills-title" className="text-[1.375rem] font-bold">
                       Skills
                     </h2>
                   </BlurFade>
@@ -81,13 +84,16 @@ export default function App() {
               </section>
             )}
 
-            {projects.length > 0 && <ProjectsSection projects={projects} delay={BLUR_FADE_DELAY * 8} />}
+            {projects.length > 0 && <ProjectsSection projects={projects} />}
 
-            <ContactSection delay={BLUR_FADE_DELAY * 10} resumeHref={resumeHref} />
+            <ContactSection resumeHref={resumeHref} />
           </main>
         </div>
 
-        <Dock label="Site navigation">
+        <Dock
+          label="Site navigation"
+          pet={portfolio.pet !== false ? <RobotPet scale={4} className="bottom-[calc(100%-2px)] right-6" /> : undefined}
+        >
           <DockItem label="Home" href="#top">
             <HomeIcon />
           </DockItem>
@@ -113,7 +119,11 @@ export default function App() {
             </DockItem>
           )}
           <DockSeparator />
-          <DockItem label={theme === 'dark' ? 'Light theme' : 'Dark theme'} onClick={toggle}>
+          <DockItem
+            label={theme === 'dark' ? 'Light theme' : 'Dark theme'}
+            onClick={toggle}
+            tooltipSide="right"
+          >
             {theme === 'dark' ? <Sun /> : <Moon />}
           </DockItem>
         </Dock>

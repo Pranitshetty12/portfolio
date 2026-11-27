@@ -24,6 +24,8 @@ export interface Project {
 export interface Portfolio {
   firstName: string;
   lastName: string;
+  /** Words typed out one after another under your name. Empty list hides the line. */
+  typingWords?: string[];
   /** One sentence introducing yourself. */
   introduction: string;
   /** One or two sentences. Should not repeat the introduction. */
@@ -38,6 +40,8 @@ export interface Portfolio {
     /** Your live URL once deployed (used for canonical / social tags). Leave empty until then. */
     siteUrl?: string;
   };
+  /** The little pixel robot sitting on the dock. Set to false to remove it. */
+  pet?: boolean;
   /** Shown as chips. An empty list hides the Skills section. */
   skills: string[];
   /** Shown in this order. An empty list hides the Projects section and its link. */
