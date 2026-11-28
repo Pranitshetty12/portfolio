@@ -9,7 +9,7 @@ export interface RailItem {
 }
 
 /** Shared x-position of everything on the left edge (the centre of the rail's dots). */
-const AXIS = 'left-10 2xl:left-14';
+const AXIS = 'left-7 2xl:left-10';
 
 /**
  * Left-edge panel for wide screens (≥1280 px), everything on one vertical axis:
@@ -89,13 +89,44 @@ export function SideRail({
     };
   }, [key]);
 
+  // Rail spans from the middle of the "Hi, I'm …" heading to just above the About text's last
+  // line (layout positions, ignoring slide-in animation). Measured on load/resize.
+  const [railBox, setRailBox] = useState<{ top: number; height: number } | null>(null);
+  useEffect(() => {
+    const pageTop = (el: HTMLElement) => {
+      let top = 0;
+      for (let e: HTMLElement | null = el; e; e = e.offsetParent as HTMLElement | null) top += e.offsetTop;
+      return top;
+    };
+    const measure = () => {
+      const heading = document.getElementById('hero-title');
+      const about = document.querySelector<HTMLElement>('#about p');
+      if (!heading || !about) return setRailBox(null);
+      // top: middle of the "H" in "Hi"; bottom: just above the About text's last line
+      const top = pageTop(heading) + heading.offsetHeight / 2;
+      const lineHeight = parseFloat(getComputedStyle(about).lineHeight) || 28;
+      const bottom = pageTop(about) + about.offsetHeight - lineHeight - 4;
+      setRailBox(bottom > top + 120 ? { top, height: bottom - top } : null);
+    };
+    measure();
+    const settle = window.setTimeout(measure, 1200);
+    document.fonts?.ready.then(measure);
+    window.addEventListener('resize', measure);
+    return () => {
+      window.clearTimeout(settle);
+      window.removeEventListener('resize', measure);
+    };
+  }, []);
+
   if (items.length === 0) return null;
 
   const iconClass =
-    'grid size-9 place-items-center rounded-full border border-rule bg-card/70 text-muted transition-[color,background-color,transform] duration-150 hover:-translate-y-0.5 hover:bg-soft hover:text-ink focus-ring [&_svg]:size-4';
+    'grid size-[42px] place-items-center rounded-full border border-rule bg-card/70 text-muted transition-[color,background-color,transform] duration-150 hover:-translate-y-0.5 hover:bg-soft hover:text-ink focus-ring [&_svg]:size-[18px]';
 
   return (
-    <div className="hidden xl:block">
+    // Only on screens ≥1440px: narrower than that, the left margin is too small and the rail
+    // would overlap the page content.
+    <div className="hidden min-[1440px]:block">
       {/* very faint orange wash from the top-left corner: a soft diagonal fade (no circular edge),
           masked so it also fades out toward the right and never reaches the rail */}
       <div
@@ -106,19 +137,31 @@ export function SideRail({
       {/* middle: section navigator */}
       <nav
         aria-label="Page sections"
-        className={cn('fixed top-1/2 z-30 -translate-y-1/2 -translate-x-[6px]', AXIS)}
+        className={cn(
+          'fixed z-30 -translate-x-[7.5px]',
+          AXIS,
+          !railBox && 'top-1/2 -translate-y-1/2',
+        )}
+        style={railBox ? { top: railBox.top, height: railBox.height } : undefined}
       >
-        <div className="relative">
-          <span aria-hidden="true" className="absolute left-[5.5px] top-1.5 bottom-1.5 w-px bg-rule" />
+        <div className="relative h-full">
+          {/* track: a subtle orange line from the first dot to the last
+              (the brighter orange fill grows over it as you scroll).
+              Dots are 15px, so the line sits at their centre: 7px in, 7.5px from top/bottom. */}
+          <span
+            aria-hidden="true"
+            className="absolute left-[7px] top-[7.5px] bottom-[7.5px] w-px bg-[color-mix(in_oklab,var(--accent)_35%,transparent)]"
+          />
           {/* orange fill: full-height line scaled from the top, gliding to its new length
               over ~0.7s with a soft ease-out (GPU transform, so it stays smooth) */}
           <span
             aria-hidden="true"
-            className="absolute left-[5.5px] top-1.5 bottom-1.5 w-px origin-top bg-accent transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform motion-reduce:transition-none"
+            className="absolute left-[7px] top-[7.5px] bottom-[7.5px] w-px origin-top bg-accent transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform motion-reduce:transition-none"
             style={{ transform: `scaleY(${progress})` }}
           />
 
-          <ul className="relative flex flex-col gap-9">
+          {/* dots spread evenly over the rail's height (fixed gap when it can't be measured) */}
+          <ul className={cn('relative flex flex-col', railBox ? 'h-full justify-between' : 'gap-[2.875rem]')}>
             {items.map((item, i) => {
               const current = active === item.id;
               const activeIndex = items.findIndex((it) => it.id === active);
@@ -128,14 +171,14 @@ export function SideRail({
                   <a
                     href={`#${item.id}`}
                     aria-current={current ? 'location' : undefined}
-                    className="group flex items-center gap-3.5 rounded-sm focus-ring"
+                    className="group flex items-center gap-4 rounded-sm focus-ring"
                   >
                     <span
                       aria-hidden="true"
                       className={cn(
-                        'size-3 rounded-full border-2 transition-[background-color,border-color,transform,box-shadow] duration-500 ease-out',
+                        'size-[15px] shrink-0 rounded-full border-2 transition-[background-color,border-color,transform,box-shadow] duration-500 ease-out',
                         current
-                          ? 'scale-110 border-accent bg-accent shadow-[0_0_0_4px] shadow-accent/15'
+                          ? 'scale-110 border-accent bg-accent shadow-[0_0_0_5px] shadow-accent/15'
                           : passed
                             ? 'border-accent bg-accent'
                             : 'border-rule-strong bg-paper group-hover:border-ink',
@@ -143,7 +186,7 @@ export function SideRail({
                     />
                     <span
                       className={cn(
-                        'font-mono text-[0.8125rem] lowercase tracking-wide transition-colors duration-200',
+                        'font-mono text-[0.9375rem] lowercase tracking-wide transition-colors duration-200',
                         current ? 'font-medium text-ink' : 'text-muted group-hover:text-ink',
                       )}
                     >
@@ -160,7 +203,7 @@ export function SideRail({
       </nav>
 
       {/* bottom: GitHub + Email */}
-      <div className={cn('fixed bottom-0 z-30 flex -translate-x-1/2 flex-col items-center gap-3', AXIS)}>
+      <div className="fixed bottom-0 left-10 z-30 flex -translate-x-1/2 flex-col items-center gap-3 2xl:left-14">
         {githubUrl && (
           <a href={githubUrl} target="_blank" rel="noopener noreferrer" aria-label="GitHub" className={iconClass}>
             <GithubIcon />
@@ -171,7 +214,7 @@ export function SideRail({
             <Mail />
           </button>
         )}
-        <span aria-hidden="true" className="h-10" />
+        <span aria-hidden="true" className="h-6" />
       </div>
     </div>
   );
