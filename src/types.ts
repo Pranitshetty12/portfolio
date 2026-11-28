@@ -17,9 +17,25 @@ export interface Project {
   demoUrl?: string;
   /** Set to true to keep a project in the file but hide it on the site. */
   hidden?: boolean;
-  /** Shows a "Sample" badge. Delete once it's a real project. */
-  sample?: boolean;
+  /**
+   * Built-in sample demo shown beside the project (used by the demo projects).
+   * For a real project, use `image` instead — an image takes priority.
+   */
+  preview?: ProjectPreviewKind;
 }
+
+export interface Certification {
+  /** Certificate name, e.g. "AWS Certified Cloud Practitioner". */
+  name: string;
+  /** Who issued it, e.g. "Amazon Web Services". */
+  issuer: string;
+  /** Year earned, e.g. "2025". */
+  year?: string;
+  /** Link to the credential / verification page. Omit to hide the link. */
+  url?: string;
+}
+
+export type ProjectPreviewKind = 'rag-search' | 'kv-cluster' | 'api-gateway';
 
 export interface Portfolio {
   firstName: string;
@@ -44,6 +60,8 @@ export interface Portfolio {
   pet?: boolean;
   /** Shown as chips. An empty list hides the Skills section. */
   skills: string[];
+  /** Shown in the Certifications card next to your name. An empty list hides it. */
+  certifications?: Certification[];
   /** Shown in this order. An empty list hides the Projects section and its link. */
   projects: Project[];
 }

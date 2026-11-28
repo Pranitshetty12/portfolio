@@ -68,14 +68,7 @@ export function TypingRotator({
       <span className="sr-only">{words.join(', ')}</span>
       <span aria-hidden="true">
         <span className="text-accent">&gt;</span>{' '}
-        {reduce ? (
-          words.join(' · ')
-        ) : (
-          <>
-            {text}
-            <span className="cursor-blink text-accent">_</span>
-          </>
-        )}
+        {reduce ? words.join(' · ') : text}
       </span>
     </p>
   );

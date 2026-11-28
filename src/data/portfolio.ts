@@ -13,13 +13,8 @@ export const portfolio: Portfolio = {
 
   // Typed out one after another under your name (with a blinking cursor).
   // Add, remove or reorder words; an empty list [] hides the line.
-  typingWords: [
-    'hello, world',
-    '01001000 01101001', // "Hi" in binary
-    '0x48656C6C6F', // "Hello" in hex
-    '127.0.0.1:3000',
-    'HTTP/1.1 200 OK',
-  ],
+  // A single entry is typed once after the page opens, then stays.
+  typingWords: ['hello, world'],
 
   // PLACEHOLDER — one sentence that introduces you.
   introduction:
@@ -64,7 +59,29 @@ export const portfolio: Portfolio = {
     'Git',
   ],
 
-  // DEMO — the three projects below are samples (they show a "Sample" badge).
+  // DEMO — the certifications below are placeholders.
+  // Replace them with your own. An empty list [] hides the Certifications card.
+  certifications: [
+    {
+      name: 'AWS Certified Cloud Practitioner',
+      issuer: 'Amazon Web Services',
+      year: '2025',
+    },
+    {
+      name: 'Deep Learning Specialization',
+      issuer: 'DeepLearning.AI',
+      year: '2025',
+    },
+    {
+      name: 'Certified Kubernetes Application Developer',
+      issuer: 'The Linux Foundation',
+      year: '2026',
+    },
+    // Template:
+    // { name: 'Certificate name', issuer: 'Issuer', year: '2026', url: 'https://verify-link' },
+  ],
+
+  // DEMO — the three projects below are placeholders.
   // Replace them with your own. An empty list [] hides the Projects section.
   projects: [
     {
@@ -74,7 +91,7 @@ export const portfolio: Portfolio = {
         'A retrieval-augmented Q&A service that indexes documents as vector embeddings, retrieves the most relevant passages and generates answers with source citations.',
       technologies: ['Python', 'FastAPI', 'PyTorch', 'FAISS'],
       sourceUrl: 'https://github.com/Pranitshetty12',
-      sample: true,
+      preview: 'rag-search', // built-in sample demo
     },
     {
       title: 'Distributed Key-Value Store',
@@ -83,7 +100,7 @@ export const portfolio: Portfolio = {
         'A fault-tolerant key-value store replicated with the Raft consensus algorithm: leader election, log replication, snapshots and network-partition tests.',
       technologies: ['Go', 'gRPC', 'Raft', 'Docker'],
       sourceUrl: 'https://github.com/Pranitshetty12',
-      sample: true,
+      preview: 'kv-cluster', // built-in sample demo
     },
     {
       title: 'API Gateway',
@@ -92,7 +109,7 @@ export const portfolio: Portfolio = {
         'A backend gateway adding JWT authentication, token-bucket rate limiting, Redis caching and request tracing in front of a set of microservices.',
       technologies: ['TypeScript', 'Node.js', 'Redis', 'PostgreSQL'],
       sourceUrl: 'https://github.com/Pranitshetty12',
-      sample: true,
+      preview: 'api-gateway', // built-in sample demo
     },
     // Template for a new project:
     // {

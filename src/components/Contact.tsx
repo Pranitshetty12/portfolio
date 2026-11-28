@@ -38,7 +38,14 @@ function CopyEmail({ email }: { email: string }) {
   );
 }
 
-export function ContactSection({ resumeHref }: { resumeHref?: string }) {
+export function ContactSection({
+  resumeHref,
+  onEmailClick,
+}: {
+  resumeHref?: string;
+  /** Copies the address and shows the email popup (mailto: alone often does nothing). */
+  onEmailClick?: () => void;
+}) {
   const { email, githubUrl } = portfolio;
   const hasEmail = isEmail(email);
   const hasGithub = isUsableUrl(githubUrl);
@@ -66,7 +73,15 @@ export function ContactSection({ resumeHref }: { resumeHref?: string }) {
               {hasEmail && (
                 <>
                   Email me at{' '}
-                  <a href={`mailto:${email}`} className="link text-ink focus-ring">
+                  <a
+                    href={`mailto:${email}`}
+                    onClick={(e) => {
+                      if (!onEmailClick) return;
+                      e.preventDefault();
+                      onEmailClick();
+                    }}
+                    className="link text-ink focus-ring"
+                  >
                     {email}
                   </a>
                 </>

@@ -53,7 +53,8 @@
   }
 
   body {
-    @apply min-h-screen bg-paper font-serif text-ink antialiased;
+    /* transparent so the fixed page gradient (behind the content) shows; <html> carries the base colour */
+    @apply min-h-screen bg-transparent font-serif text-ink antialiased;
     font-optical-sizing: auto;
     text-rendering: optimizeLegibility;
   }
@@ -81,6 +82,63 @@ html.theme-fading * {
     background-color 260ms var(--ease-out),
     border-color 260ms var(--ease-out),
     color 260ms var(--ease-out) !important;
+}
+
+/* ── Page background gradient (fixed, so it stays put while scrolling) ── */
+:root {
+  --glow-1: rgb(214 120 60 / 0.17); /* warm peach, rising from bottom right */
+  --glow-2: rgb(190 140 80 / 0.12); /* soft amber, top right edge */
+}
+.dark {
+  --glow-1: rgb(240 116 71 / 0.15); /* ember orange, rising from bottom right */
+  --glow-2: rgb(88 76 190 / 0.16); /* deep blue-violet, top right edge */
+}
+
+@utility page-gradient {
+  background:
+    /* Diagonal balance: the name sits top-left, so colour lives on the right. */
+    radial-gradient(40% 45% at 104% 12%, var(--glow-2), transparent 70%),
+    var(--paper);
+}
+
+/* ── Project demo previews ── */
+.preview-bar {
+  width: var(--w);
+  animation: preview-bar 5s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+@keyframes preview-bar {
+  0% {
+    width: 0;
+  }
+  35%,
+  100% {
+    width: var(--w);
+  }
+}
+
+.preview-row {
+  animation: preview-row 6s ease-out infinite both;
+}
+@keyframes preview-row {
+  0% {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  8%,
+  88% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .preview-bar,
+  .preview-row {
+    animation: none;
+  }
 }
 
 /* ── Static dot grid (a still stand-in for Magic UI's flickering grid) ── */

@@ -3,7 +3,7 @@ import { useReducedMotion } from 'motion/react';
 
 const SPINNER = ['⠋', '⠙', '⠹', '⠸', '⠼', '⠴', '⠦', '⠧', '⠇', '⠏'];
 const SPIN_FRAME_MS = 80;
-const SPIN_MS = 700; // spin briefly, then show OK
+const SPIN_MS = 700; // spin a little while, then show OK
 
 /**
  * A minimal boot-status mark: a short spinner, then a green "[ OK ]".
