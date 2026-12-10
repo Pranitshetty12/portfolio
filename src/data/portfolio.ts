@@ -68,9 +68,12 @@ export const portfolio: Portfolio = {
   // Replace them with your own. An empty list [] hides the Certifications card.
   certifications: [
     {
-      name: 'Deep Learning Specialization',
+      // Course 1 of the Deep Learning Specialization (certificate dated Dec 2026).
+      name: 'Neural Networks and Deep Learning',
       issuer: 'DeepLearning.AI',
-      year: '2025',    },
+      year: '2026',
+      url: '/certificates/deeplearning-ai-neural-networks-and-deep-learning.pdf',
+    },
     {
       name: 'Database Systems Specialization',
       issuer: 'Universidad Nacional Autónoma de México',
