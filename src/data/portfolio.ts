@@ -16,13 +16,13 @@ export const portfolio: Portfolio = {
   // A single entry is typed once after the page opens, then stays.
   typingWords: ['hello, world'],
 
-  // PLACEHOLDER — one sentence that introduces you.
+  // One sentence that introduces you.
   introduction:
-    'I build software, with a particular interest in AI, distributed systems and backend engineering.',
+    "I'm a Computer Science student specialising in Data Science at Manipal Institute of Technology, Bengaluru, where I build AI systems end to end, from the models to the backends that serve them.",
 
-  // PLACEHOLDER — one or two sentences. Don't repeat the introduction.
+  // One or two sentences. Don't repeat the introduction.
   about:
-    'I like problems where correctness and performance both matter, and understanding how systems behave beneath their abstractions.',
+    "I'm drawn to hard, open-ended problems, and I love turning them into reliable, well-crafted systems that people can actually use and rely on in the real world.",
 
   email: 'pranitshetty65@gmail.com',
   githubUrl: 'https://github.com/Pranitshetty12',
@@ -43,39 +43,46 @@ export const portfolio: Portfolio = {
     siteUrl: '',
   },
 
-  // DEMO — replace with your own. An empty list [] hides the Skills section.
+  // Shown as chips, in this order. The order is chosen so the 15 chips pack into exactly
+  // three rows in the desktop column; adding or reordering may add a fourth row.
+  // An empty list [] hides the Skills section.
   skills: [
     'Python',
-    'TypeScript',
-    'Go',
-    'React',
-    'Node.js',
+    'C++',
+    'C',
+    'Java',
+    'PyTorch',
+    'scikit-learn',
+    'LLMs',
+    'RAG',
+    'AI Agents',
+    'MCP',
+    'Transformers',
+    'Computer Vision',
     'FastAPI',
     'PostgreSQL',
-    'Redis',
     'Docker',
-    'Kubernetes',
-    'PyTorch',
-    'Git',
   ],
 
   // DEMO — the certifications below are placeholders.
   // Replace them with your own. An empty list [] hides the Certifications card.
   certifications: [
     {
-      name: 'AWS Certified Cloud Practitioner',
-      issuer: 'Amazon Web Services',
-      year: '2025',
-    },
-    {
       name: 'Deep Learning Specialization',
       issuer: 'DeepLearning.AI',
+      year: '2025',    },
+    {
+      name: 'Database Systems Specialization',
+      issuer: 'Universidad Nacional Autónoma de México',
       year: '2025',
+      url: '/certificates/unam-database-systems-specialization.pdf',
     },
     {
-      name: 'Certified Kubernetes Application Developer',
-      issuer: 'The Linux Foundation',
+      name: 'Explore Machine Learning using R',
+      issuer: 'Infosys Springboard',
       year: '2026',
+      // No public verify page (QR only), so link the certificate itself.
+      url: '/certificates/infosys-explore-machine-learning-using-r.pdf',
     },
     // Template:
     // { name: 'Certificate name', issuer: 'Issuer', year: '2026', url: 'https://verify-link' },

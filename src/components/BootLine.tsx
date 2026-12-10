@@ -6,7 +6,7 @@ const SPIN_FRAME_MS = 80;
 const SPIN_MS = 700; // spin a little while, then show OK
 
 /**
- * A minimal boot-status mark: a short spinner, then a green "[ OK ]".
+ * A minimal boot-status mark: a short spinner, then a lavender "[ OK ]".
  * Decorative only (hidden from screen readers). Reduced motion shows OK straight away.
  */
 export function BootLine({ className }: { className?: string }) {
@@ -30,7 +30,7 @@ export function BootLine({ className }: { className?: string }) {
   return (
     <p aria-hidden="true" className={className}>
       <span className="text-muted">[</span>
-      <span className={`inline-block w-[4ch] text-center ${ok ? 'font-medium text-ok' : 'text-accent'}`}>
+      <span className={`inline-block w-[4ch] text-center ${ok ? 'font-medium text-accent' : 'text-accent'}`}>
         {ok ? 'OK' : SPINNER[frame]}
       </span>
       <span className="text-muted">]</span>

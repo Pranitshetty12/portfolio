@@ -97,12 +97,13 @@ export default function App() {
                       Skills
                     </h2>
                   </BlurFade>
-                  {/* -ml-4 so the skill names line up with the "Skills" heading (the glow extends past it) */}
-                  <ul className="-ml-4 flex flex-wrap gap-2">
+                  {/* -ml-3 so the skill names line up with the "Skills" heading (the glow extends past it);
+                      tight padding and gaps keep the list to three rows in the desktop column */}
+                  <ul className="-ml-3 flex flex-wrap gap-x-1 gap-y-2">
                     {skills.map((skill, i) => (
                       <li key={skill}>
                         <BlurFade delay={BLUR_FADE_DELAY * 6 + i * 0.05}>
-                          <span className="flex h-8 w-fit items-center rounded-xl bg-[radial-gradient(ellipse_at_center,rgb(196_181_253/0.1),rgb(196_181_253/0.03)_55%,transparent_80%)] px-4 font-mono text-sm font-medium text-ink">
+                          <span className="flex h-8 w-fit items-center rounded-xl bg-[radial-gradient(ellipse_at_center,rgb(196_181_253/0.1),rgb(196_181_253/0.03)_55%,transparent_80%)] px-3 font-mono text-sm font-medium text-ink">
                             {skill}
                           </span>
                         </BlurFade>

@@ -17,7 +17,7 @@ function HeroActions({ hasProjects, onEmailClick }: { hasProjects: boolean; onEm
   return (
     <div className="mt-5 flex flex-wrap gap-2.5">
       {hasProjects && (
-        <a href="#projects" className={`${actionBase} bg-ink text-paper hover:bg-ink/85`}>
+        <a href="#projects" className={`${actionBase} border border-rule-strong bg-black text-ink hover:bg-soft`}>
           View projects <ArrowDown />
         </a>
       )}
@@ -64,7 +64,7 @@ export function Hero({ hasProjects, onEmailClick }: { hasProjects: boolean; onEm
             <ScrambleText
               text={firstName}
               replay={replay}
-              className="font-mono font-medium tracking-[-0.04em] text-ink"
+              className="font-mono font-medium tracking-[-0.04em] text-[#9f9c96]"
             />
           </span>
         </h1>

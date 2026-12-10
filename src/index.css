@@ -136,6 +136,49 @@
   }
 }
 
+/* Secure Assistant: data flows along a connection in the direction it is drawn */
+.flow-dash {
+  stroke-dasharray: 0.06 0.14;
+  animation: flow-dash 0.9s linear infinite;
+}
+@keyframes flow-dash {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: -0.2;
+  }
+}
+
+/* LLM Gateway: the naive check's overrun — moving warning stripes and a flash at the budget line */
+.overrun-stripes {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgb(255 255 255 / 0.22) 0 3px,
+    transparent 3px 7px
+  );
+  background-size: 9.9px 9.9px;
+  animation: overrun-stripes 0.5s linear infinite;
+}
+@keyframes overrun-stripes {
+  to {
+    background-position: 9.9px 0;
+  }
+}
+.breach-flash {
+  animation: breach-flash 900ms ease-out both;
+}
+@keyframes breach-flash {
+  0% {
+    opacity: 0.9;
+    transform: translate(-50%, -50%) scale(0.3);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(2.4);
+  }
+}
+
 /* Codebase City: lit windows breathe; the burning building flickers */
 .city-window {
   animation: city-window 3.2s ease-in-out infinite;
@@ -164,7 +207,7 @@
 
 /* ToolSight: the sensor signal scrolls; a photo flashes the chart */
 .wave-scroll {
-  animation: wave-scroll 4s linear infinite;
+  animation: wave-scroll 7s linear infinite;
 }
 @keyframes wave-scroll {
   to {
@@ -190,14 +233,18 @@
   .preview-bar,
   .preview-row,
   .edge-spark,
+  .flow-dash,
+  .overrun-stripes,
   .node-halo,
   .city-window,
   .fire-pulse,
   .wave-scroll,
-  .shutter-flash {
+  .shutter-flash,
+  .breach-flash {
     animation: none;
   }
-  .shutter-flash {
+  .shutter-flash,
+  .breach-flash {
     opacity: 0;
   }
 }

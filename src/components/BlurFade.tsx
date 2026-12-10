@@ -86,7 +86,7 @@ export function BlurFade({
       <ScrollReveal
         className={className}
         delay={delay}
-        duration={duration ?? 1.4}
+        duration={duration ?? 0.9}
         yOffset={yOffset ?? 24}
         amount={amount}
         reduce={!!reduce}

@@ -1,5 +1,5 @@
-import { useEffect, useState, type ReactNode } from 'react';
-import { useReducedMotion } from 'motion/react';
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useInView, useReducedMotion } from 'motion/react';
 import type { ProjectPreviewKind } from '../types';
 
 /**
@@ -24,9 +24,20 @@ export function Frame({ title, children }: { title: string; children: ReactNode 
   );
 }
 
-/** Steps through a looping timeline (one duration per step, in ms) and returns the current step. */
-function useTimeline(durations: number[]): number {
+/** Default playback speed for demo timelines: each step lasts this share of its listed time. Lower = faster. */
+const STEP_SCALE = 0.7;
+
+/** True while the demo is properly on screen; set by ProjectPreview. */
+const PlayingContext = createContext(true);
+
+/**
+ * Steps through a looping timeline (one duration per step, in ms) and returns the current step.
+ * Holds at the first step until the demo is properly in view, then plays from the start;
+ * scrolling away resets it, so it always starts fresh when you reach it.
+ */
+function useTimeline(durations: number[], scale = STEP_SCALE): number {
   const reduce = useReducedMotion();
+  const playing = useContext(PlayingContext);
   const key = durations.join(',');
   const [step, setStep] = useState(reduce ? durations.length - 1 : 0);
 
@@ -36,6 +47,8 @@ function useTimeline(durations: number[]): number {
       setStep(steps.length - 1);
       return;
     }
+    setStep(0);
+    if (!playing) return;
     let i = 0;
     let timer = 0;
     const next = () => {
@@ -43,12 +56,11 @@ function useTimeline(durations: number[]): number {
         i = (i + 1) % steps.length;
         setStep(i);
         next();
-      }, steps[i]);
+      }, steps[i] * scale);
     };
-    setStep(0);
     next();
     return () => window.clearTimeout(timer);
-  }, [key, reduce]);
+  }, [key, reduce, playing, scale]);
 
   return step;
 }
@@ -197,7 +209,7 @@ const BUTTERFLY_PARTS = [
 
 function ButterflyPreview() {
   // diff · trace · spread · five proof repeats · result
-  const step = useTimeline([1200, 1000, 1300, 380, 380, 380, 380, 380, 3800]);
+  const step = useTimeline([1200, 1000, 1300, 380, 380, 380, 380, 380, 3800], 0.7);
   const traced = step >= 1;
   const spread = step >= 2;
   const repeats = step >= 3 ? Math.min(step - 2, 5) : 0;
@@ -301,49 +313,188 @@ function ButterflyPreview() {
 
 /* ── 2. Secure Company Assistant: access revoked mid-answer, the stream stops ── */
 
+const GATE = { x: 150, y: 60 };
+const DOCS = [
+  { name: 'finance', y: 14 },
+  { name: 'wiki', y: 49 },
+  { name: 'hr', y: 84 },
+];
+const docEdge = (y: number) => `M248,${y + 11} C214,${y + 11} 196,${GATE.y} ${GATE.x + 16},${GATE.y}`;
+const glow = 'drop-shadow(0 0 3px rgb(196 181 253 / 0.75))';
+
+function Lock({ x, y }: { x: number; y: number }) {
+  return (
+    <g>
+      <path d={`M${x - 2},${y - 1} v-1.6 a2,2 0 0 1 4,0 v1.6`} fill="none" stroke="var(--muted)" strokeWidth="1.1" />
+      <rect x={x - 3.5} y={y - 1} width={7} height={5.5} rx={1} fill="var(--muted)" />
+    </g>
+  );
+}
+
+/** A small "✕" where a connection is cut. */
+function Cut({ x, y }: { x: number; y: number }) {
+  return (
+    <g stroke="var(--accent)" strokeWidth="1.4" strokeLinecap="round" style={{ filter: glow }}>
+      <path d={`M${x - 3},${y - 3} L${x + 3},${y + 3} M${x + 3},${y - 3} L${x - 3},${y + 3}`} />
+    </g>
+  );
+}
+
+/** Animated flowing dashes along a path, in the direction the path is drawn. */
+function Flow({ d }: { d: string }) {
+  return (
+    <path
+      d={d}
+      fill="none"
+      stroke="var(--accent)"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      pathLength={1}
+      className="flow-dash"
+      style={{ filter: glow }}
+    />
+  );
+}
+
 function SecureAssistantPreview() {
-  const step = useTimeline([800, 500, 500, 500, 1000, 3400]);
-  const chunks = ['EU refunds in Q3 came to', ' €48,200 across 312', ' orders [1], mostly', ' from late deliveries'];
-  const shown = Math.min(step, 3);
-  const revoked = step >= 4;
-  const stats = step >= 5;
+  // ask · policy check · answer streams (3 chunks) · finance revoked mid-answer · leak scoreboard
+  const step = useTimeline([900, 900, 600, 600, 600, 1200, 3400], 0.95);
+  const chunks = ['EU refunds in Q3 came to', ' €48,200 across 312', ' orders [1], mostly'];
+  const asking = step === 0;
+  const checked = step >= 1;
+  const streaming = step >= 2 && step <= 4;
+  const revoked = step >= 5;
+  const stats = step >= 6;
+  const shown = step >= 2 ? Math.min(step - 1, 3) : 0;
   const leaks = [
     { label: 'plain RAG', n: 125 },
     { label: 'stale sync', n: 73 },
     { label: 'this project', n: 0 },
   ];
 
+  const docState = (name: string) => {
+    if (!checked) return 'idle';
+    if (name === 'hr' || (name === 'finance' && revoked)) return 'locked';
+    return 'ok';
+  };
+
   return (
     <Frame title="assistant · signed in as bob">
-      <div className="flex items-center gap-2 rounded-md border border-rule bg-card px-3 py-2">
-        <span className="text-accent">?</span>
-        <span className="truncate text-ink">What were EU refunds in Q3?</span>
-      </div>
+      <svg viewBox="0 0 320 112" className="w-full" role="img" aria-label="bob asks: What were EU refunds in Q3?">
+        {/* bob's question */}
+        <rect x={4} y={5} width={150} height={21} rx={10.5} fill="var(--card)" stroke="var(--rule-strong)" />
+        <path d="M24,26 L29,32 L33,26" fill="var(--card)" stroke="var(--rule-strong)" />
+        <rect x={23} y={24.5} width={11} height={2} fill="var(--card)" />
+        <text x={79} y={15.5} textAnchor="middle" dominantBaseline="central" fontSize="7.5" fontFamily={MONO} fill="var(--ink)">
+          <tspan fill="var(--accent)">?</tspan> What were EU refunds in Q3?
+        </text>
 
-      <div className="mt-3">
-        <Label>Answer</Label>
-      </div>
+        {/* connections */}
+        <path d={`M45,${GATE.y} L${GATE.x - 14},${GATE.y}`} stroke="var(--rule-strong)" strokeDasharray="2 3" />
+        {DOCS.map((d) => (
+          <path
+            key={d.name}
+            d={docEdge(d.y)}
+            fill="none"
+            stroke="var(--rule-strong)"
+            strokeDasharray="2 3"
+            opacity={docState(d.name) === 'locked' ? 0.45 : 1}
+            style={{ transition: 'opacity 300ms' }}
+          />
+        ))}
+
+        {/* the question travels to the policy check */}
+        {asking && <Flow d={`M45,${GATE.y} L${GATE.x - 14},${GATE.y}`} />}
+        {/* allowed documents stream through the check into bob's answer */}
+        {streaming && (
+          <>
+            <Flow d={docEdge(DOCS[0].y)} />
+            <Flow d={docEdge(DOCS[1].y)} />
+            <Flow d={`M${GATE.x - 14},${GATE.y} L45,${GATE.y}`} />
+          </>
+        )}
+        {checked && <Cut x={205} y={77.5} />}
+        {revoked && <Cut x={205} y={42.5} />}
+
+        {/* bob */}
+        <circle cx={30} cy={GATE.y} r={14} fill="var(--card)" stroke="var(--accent)" strokeOpacity="0.7" />
+        <circle cx={30} cy={GATE.y - 4} r={3.6} fill="var(--accent)" />
+        <path d={`M23,${GATE.y + 8} a7,6.5 0 0 1 14,0`} fill="var(--accent)" />
+        <text x={30} y={GATE.y + 27} textAnchor="middle" fontSize="8" fontFamily={MONO} fill="var(--muted)">
+          bob
+        </text>
+
+        {/* the policy check */}
+        {(step === 1 || step === 5) && (
+          <circle cx={GATE.x} cy={GATE.y} r={23} fill="none" stroke="var(--accent)" className="node-halo" />
+        )}
+        <path
+          d={`M150,42 L165,47.5 L165,60 C165,70 158,76.5 150,79.5 C142,76.5 135,70 135,60 L135,47.5 Z`}
+          fill="color-mix(in oklab, var(--accent) 22%, var(--card))"
+          stroke="var(--accent)"
+          strokeWidth="1.2"
+          style={{ filter: streaming || revoked ? glow : 'none', transition: 'filter 300ms' }}
+        />
+        <circle cx={GATE.x} cy={57} r={3} fill="var(--paper)" />
+        <rect x={GATE.x - 1.2} y={58.5} width={2.4} height={7} rx={1} fill="var(--paper)" />
+        <text x={GATE.x} y={96} textAnchor="middle" fontSize="8" fontFamily={MONO} fill="var(--muted)">
+          policy
+        </text>
+        <text
+          x={GATE.x + 12}
+          y={37}
+          textAnchor="middle"
+          fontSize="7.5"
+          fontFamily={MONO}
+          fill="var(--accent)"
+          opacity={revoked ? 1 : 0}
+          style={{ transition: 'opacity 300ms' }}
+        >
+          finance revoked
+        </text>
+
+        {/* documents */}
+        {DOCS.map((d) => {
+          const state = docState(d.name);
+          return (
+            <g key={d.name} opacity={state === 'locked' ? 0.55 : 1} style={{ transition: 'opacity 300ms' }}>
+              <rect
+                x={248}
+                y={d.y}
+                width={64}
+                height={22}
+                rx={4}
+                fill="var(--card)"
+                stroke={state === 'ok' ? 'var(--accent)' : 'var(--rule-strong)'}
+                style={{ transition: 'stroke 300ms' }}
+              />
+              <text x={256} y={d.y + 14.5} fontSize="9" fontFamily={MONO} fill={state === 'ok' ? 'var(--ink)' : 'var(--muted)'}>
+                {d.name}
+              </text>
+              {state === 'ok' && (
+                <text x={303} y={d.y + 14.5} textAnchor="middle" fontSize="9" fill="var(--accent)">
+                  ✓
+                </text>
+              )}
+              {state === 'locked' && <Lock x={303} y={d.y + 11} />}
+            </g>
+          );
+        })}
+        {/* the moment access is revoked */}
+        {revoked && !stats && (
+          <rect x={244} y={10} width={72} height={30} rx={6} fill="var(--accent)" className="shutter-flash" />
+        )}
+      </svg>
+
       <p className="mt-1 min-h-[2.75em] font-serif text-[14px] leading-snug text-ink/90">
         {chunks.slice(0, shown).join('')}
-        {step > 0 && !revoked && <span className="cursor-blink text-accent">▏</span>}
+        {streaming && <span className="cursor-blink text-accent">▏</span>}
+        {revoked && (
+          <span className="ml-1.5 whitespace-nowrap font-mono text-[11px] text-accent">■ stream stopped</span>
+        )}
       </p>
 
-      <div
-        className={`mt-1 flex items-center gap-2 rounded-md border px-2.5 py-1.5 text-[11px] transition-opacity duration-300 ${
-          revoked ? 'opacity-100' : 'opacity-0'
-        }`}
-        style={{
-          borderColor: 'color-mix(in oklab, var(--accent) 40%, transparent)',
-          background: 'color-mix(in oklab, var(--accent) 8%, transparent)',
-        }}
-      >
-        <span className="text-accent">■</span>
-        <span className="truncate text-ink/90">
-          finance access revoked <span className="text-muted">· stream stopped</span>
-        </span>
-      </div>
-
-      <div className="mt-4">
+      <div className="mt-2">
         <Label>Questions with a leak, of 150</Label>
       </div>
       <ul className="mt-1.5 space-y-1.5">
@@ -360,7 +511,10 @@ function SecureAssistantPreview() {
                 }}
               />
             </span>
-            <span className={`text-right tabular-nums ${l.n === 0 ? 'font-semibold text-accent' : 'text-muted'}`}>
+            <span
+              className={`text-right tabular-nums ${l.n === 0 ? 'font-semibold text-accent' : 'text-muted'}`}
+              style={l.n === 0 && stats ? { textShadow: '0 0 8px rgb(196 181 253 / 0.8)' } : undefined}
+            >
               {stats ? l.n : '·'}
             </span>
           </li>
@@ -444,7 +598,7 @@ function CityBuilding({ gx, gy, h, burning }: { gx: number; gy: number; h: numbe
 }
 
 function CodebaseCityPreview() {
-  const step = useTimeline([1500, 1000, 1500, 3400]);
+  const step = useTimeline([1500, 1000, 1500, 3400], 0.6);
   const deployed = step >= 1;
   const burning = step >= 2;
   const confirmed = step >= 3;
@@ -485,13 +639,43 @@ function CodebaseCityPreview() {
 
 /* ── 4. LLM Gateway: 1,000 requests at once, budget for exactly 100 ── */
 
+/** Counts from `from` up to `to` (ease-out) once `active` turns on; shows `to` with reduced motion. */
+function useCountUp(from: number, to: number, active: boolean, ms: number): number {
+  const reduce = useReducedMotion();
+  const [value, setValue] = useState(from);
+  useLayoutEffect(() => {
+    if (reduce) {
+      setValue(to);
+      return;
+    }
+    // While inactive, hold the last value (so a fading label doesn't jump back to the start).
+    if (!active) return;
+    setValue(from);
+    let raf = 0;
+    const t0 = performance.now();
+    const tick = (now: number) => {
+      const k = Math.min((now - t0) / ms, 1);
+      setValue(from + (to - from) * (1 - Math.pow(1 - k, 3)));
+      if (k < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [from, to, active, ms, reduce]);
+  return value;
+}
+
+const OVERRUN_MS = 2200;
+
 function LlmGatewayPreview() {
-  const step = useTimeline([600, ...Array<number>(10).fill(170), 1300, 3000]);
+  const step = useTimeline([600, ...Array<number>(10).fill(170), 1300, 4600]);
   const p = Math.min(step, 10) / 10;
   const succeeded = Math.round(100 * p);
   const rejected = Math.round(900 * p);
   const naive = step >= 11;
+  const over = useCountUp(1, 6.02, naive, OVERRUN_MS);
   const LIMIT = 60; // where the budget line sits on the bars, in %
+  // The red overrun grows in lockstep with the "× over" counter.
+  const overrun = naive ? ((over - 1) / (6.02 - 1)) * (100 - LIMIT) : 0;
 
   return (
     <Frame title="gateway · team budget">
@@ -510,16 +694,43 @@ function LlmGatewayPreview() {
           <span className="absolute -inset-y-1 w-px bg-ink/60" style={{ left: `${LIMIT}%` }} />
         </span>
 
-        <span className="text-ink/80">naive</span>
-        <span className="relative h-2.5 overflow-hidden rounded-sm bg-rule">
+        <span className="text-ink/80 transition-colors duration-300" style={naive ? { color: FIRE } : undefined}>
+          naive
+        </span>
+        <span className="relative h-2.5 rounded-sm bg-rule">
+          {/* keeps pace with the gateway up to the budget… */}
           <span
-            className="absolute inset-y-0 left-0 flex"
-            style={{ width: naive ? '100%' : 0, transition: naive ? 'width 900ms cubic-bezier(0.22, 1, 0.36, 1)' : 'none' }}
+            className="absolute inset-y-0 left-0 rounded-l-sm bg-ink/35"
+            style={{ width: `${p * LIMIT}%`, transition: step === 0 ? 'none' : 'width 170ms linear' }}
+          />
+          {/* …then blows straight through it */}
+          <span
+            className="overrun-stripes absolute inset-y-0 rounded-r-sm"
+            style={{
+              left: `${LIMIT}%`,
+              width: `${overrun}%`,
+              backgroundColor: FIRE,
+              boxShadow: naive ? '0 0 12px rgb(251 113 133 / 0.55)' : 'none',
+              transition: naive ? 'box-shadow 400ms' : 'none',
+            }}
           >
-            <span className="h-full bg-ink/35" style={{ width: `${LIMIT}%` }} />
-            <span className="h-full flex-1" style={{ background: FIRE }} />
+            {naive && (
+              <span
+                className="absolute -inset-y-0.5 -right-0.5 w-1 rounded-full bg-white/90"
+                style={{ boxShadow: `0 0 8px 1px ${FIRE}` }}
+              />
+            )}
           </span>
-          <span className="absolute inset-y-0 w-px bg-ink/60" style={{ left: `${LIMIT}%` }} />
+          <span
+            className="absolute -inset-y-1 w-px transition-colors duration-300"
+            style={{ left: `${LIMIT}%`, background: naive ? FIRE : 'color-mix(in oklab, var(--ink) 60%, transparent)' }}
+          />
+          {naive && (
+            <span
+              className="breach-flash absolute top-1/2 size-5 rounded-full border-2"
+              style={{ left: `${LIMIT}%`, borderColor: FIRE }}
+            />
+          )}
         </span>
       </div>
 
@@ -529,7 +740,10 @@ function LlmGatewayPreview() {
       </p>
       <p className="mt-1 truncate">
         <span className={`transition-opacity duration-300 ${naive ? 'opacity-100' : 'opacity-0'}`}>
-          <span className="text-muted">naive check:</span> <span style={{ color: FIRE }}>6.02× over</span>
+          <span className="text-muted">naive check:</span>{' '}
+          <span className="tabular-nums" style={{ color: FIRE }}>
+            {over.toFixed(2)}× over
+          </span>
           <span className="text-muted"> · gateway exact 20/20 runs</span>
         </span>
       </p>
@@ -558,7 +772,7 @@ const TOOL_STEPS = [
 ] as const;
 
 function ToolSightPreview() {
-  const step = useTimeline([1500, 1100, 1300, 3200]);
+  const step = useTimeline([1500, 1100, 1300, 3200], 1.1);
   const now = TOOL_STEPS[step];
   const seen = [{ cut: 0, wear: 12, band: 10 }, ...TOOL_STEPS.slice(0, step + 1)];
 
@@ -619,7 +833,7 @@ function ToolSightPreview() {
   );
 }
 
-export function ProjectPreview({ kind }: { kind: ProjectPreviewKind }) {
+function PreviewFor({ kind }: { kind: ProjectPreviewKind }) {
   switch (kind) {
     case 'butterfly-effect':
       return <ButterflyPreview />;
@@ -632,4 +846,17 @@ export function ProjectPreview({ kind }: { kind: ProjectPreviewKind }) {
     case 'toolsight':
       return <ToolSightPreview />;
   }
+}
+
+/** Plays a project's demo only while at least 60% of it is on screen. */
+export function ProjectPreview({ kind }: { kind: ProjectPreviewKind }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const playing = useInView(ref, { amount: 0.6 });
+  return (
+    <div ref={ref}>
+      <PlayingContext.Provider value={playing}>
+        <PreviewFor kind={kind} />
+      </PlayingContext.Provider>
+    </div>
+  );
 }
