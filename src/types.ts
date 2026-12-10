@@ -35,7 +35,12 @@ export interface Certification {
   url?: string;
 }
 
-export type ProjectPreviewKind = 'rag-search' | 'kv-cluster' | 'api-gateway';
+export type ProjectPreviewKind =
+  | 'butterfly-effect'
+  | 'secure-assistant'
+  | 'codebase-city'
+  | 'llm-gateway'
+  | 'toolsight';
 
 export interface Portfolio {
   firstName: string;

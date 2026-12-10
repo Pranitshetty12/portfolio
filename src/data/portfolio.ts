@@ -81,35 +81,53 @@ export const portfolio: Portfolio = {
     // { name: 'Certificate name', issuer: 'Issuer', year: '2026', url: 'https://verify-link' },
   ],
 
-  // DEMO — the three projects below are placeholders.
-  // Replace them with your own. An empty list [] hides the Projects section.
+  // Shown in this order. Each `preview` is an animated demo drawn in code (ProjectPreviews.tsx)
+  // that replays a real result from the project's README. An empty list [] hides the section.
   projects: [
     {
-      title: 'Semantic Document Search',
+      title: 'Butterfly Effect',
       year: '2026',
       description:
-        'A retrieval-augmented Q&A service that indexes documents as vector embeddings, retrieves the most relevant passages and generates answers with source citations.',
-      technologies: ['Python', 'FastAPI', 'PyTorch', 'FAISS'],
-      sourceUrl: 'https://github.com/Pranitshetty12',
-      preview: 'rag-search', // built-in sample demo
+        'Change one line of code and watch its effects ripple through functions, APIs, database tables and product features. Then it proves which behavior really changed by running the old and new versions side by side and shrinking the difference to the smallest input. Zero false proofs on a 48-change benchmark.',
+      technologies: ['TypeScript', 'React', 'PixiJS', 'Fastify', 'Docker'],
+      sourceUrl: 'https://github.com/Pranitshetty12/butterfly-effect',
+      preview: 'butterfly-effect',
     },
     {
-      title: 'Distributed Key-Value Store',
+      title: 'Secure Company Assistant',
       year: '2026',
       description:
-        'A fault-tolerant key-value store replicated with the Raft consensus algorithm: leader election, log replication, snapshots and network-partition tests.',
-      technologies: ['Go', 'gRPC', 'Raft', 'Docker'],
-      sourceUrl: 'https://github.com/Pranitshetty12',
-      preview: 'kv-cluster', // built-in sample demo
+        'A RAG assistant over private company data that only retrieves what the signed-in person may read, checked again on every MCP tool call. Answers stop mid-stream when access is revoked, and refunds need a second person to approve. On 150 held-out questions, plain RAG leaked in 125; this leaked in none.',
+      technologies: ['Python', 'FastAPI', 'MCP', 'PostgreSQL', 'pgvector', 'React'],
+      sourceUrl: 'https://github.com/Pranitshetty12/secure-company-assistant',
+      preview: 'secure-assistant',
     },
     {
-      title: 'API Gateway',
-      year: '2025',
+      title: 'Codebase City',
+      year: '2026',
       description:
-        'A backend gateway adding JWT authentication, token-bucket rate limiting, Redis caching and request tracing in front of a set of microservices.',
-      technologies: ['TypeScript', 'Node.js', 'Redis', 'PostgreSQL'],
-      sourceUrl: 'https://github.com/Pranitshetty12',
-      preview: 'api-gateway', // built-in sample demo
+        'Reads a repository and its OpenTelemetry traces, then says what is failing, which commit caused it, and whether a replay proves it, drawn as a 3D city where failing code catches fire. It named the right commit in 9 of 11 held-out incidents, with no false confirmations.',
+      technologies: ['TypeScript', 'React', 'Three.js', 'OpenTelemetry', 'Fastify'],
+      sourceUrl: 'https://github.com/Pranitshetty12/codebase-city',
+      preview: 'codebase-city',
+    },
+    {
+      title: 'LLM Gateway',
+      year: '2026',
+      description:
+        'One API in front of many AI models, with routing, streaming, failover, rate limits and team budgets that stay exact under concurrency and crashes. With 1,000 simultaneous requests and budget for 100, exactly 100 succeeded in 20 of 20 runs, while a naive check overspent 6 times over.',
+      technologies: ['Go', 'PostgreSQL', 'Redis', 'React', 'Docker'],
+      sourceUrl: 'https://github.com/Pranitshetty12/llm-gateway',
+      preview: 'llm-gateway',
+    },
+    {
+      title: 'ToolSight',
+      year: '2026',
+      description:
+        'Fuses machine sensors with camera photos to decide when to keep cutting, take a photo or change a cutting tool, then tests it on tools it never saw. Fusion clearly beat counting cuts but not the sensors alone, and the project reports that plainly.',
+      technologies: ['Python', 'PyTorch', 'XGBoost', 'FastAPI', 'PostgreSQL', 'React'],
+      sourceUrl: 'https://github.com/Pranitshetty12/toolsight',
+      preview: 'toolsight',
     },
     // Template for a new project:
     // {

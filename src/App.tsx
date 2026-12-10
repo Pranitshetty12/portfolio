@@ -134,7 +134,7 @@ export default function App() {
 
         <Dock
           label="Site navigation"
-          pet={portfolio.pet !== false ? <RobotPet scale={4} className="bottom-[calc(100%-2px)] right-6" /> : undefined}
+          pet={portfolio.pet !== false ? <RobotPet scale={4} className="bottom-[calc(100%-2px)] left-6" /> : undefined}
         >
           <DockItem label="Home" href="#top">
             <HomeIcon />
