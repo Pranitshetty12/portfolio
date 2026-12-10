@@ -2,23 +2,10 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* ── Palette: warm paper, near-black ink, one print-red accent ───────────── */
-/* Light theme: warm parchment (low glare), warm brown-black text, strong contrast. */
+/* ── Palette (dark only): near-black paper, warm off-white ink, one lavender accent ── */
 :root {
-  --paper: #ede3d1;
-  --card: #f3ebdd;
-  --soft: #e1d5c0;
-  --ink: #1f1710;
-  --muted: #574837; /* 6.9:1 on paper */
-  --rule: rgb(70 45 20 / 0.16);
-  --rule-strong: rgb(70 45 20 / 0.32);
-  --dot: rgb(70 45 20 / 0.18);
-  --accent: #a8340d; /* 5.5:1 on paper */
-  --ok: #2a6a2f; /* boot-log "OK" green, 5.4:1 on paper */
+  color-scheme: dark;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-}
-
-.dark {
   --paper: #0e0d0c;
   --card: #151412;
   --soft: #1f1d1a;
@@ -27,7 +14,7 @@
   --rule: rgb(235 231 222 / 0.12);
   --rule-strong: rgb(235 231 222 / 0.26);
   --dot: rgb(235 231 222 / 0.14);
-  --accent: #f07447; /* 6.8:1 on paper */
+  --accent: #c4b5fd; /* lavender, ~11:1 on paper */
   --ok: #5fcf7a; /* 9.6:1 on paper */
 }
 
@@ -69,28 +56,9 @@
   }
 }
 
-/* ── Theme change: a short cross-fade (View Transitions), with a colour-transition fallback ── */
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation-duration: 260ms;
-  animation-timing-function: var(--ease-out);
-}
-
-html.theme-fading,
-html.theme-fading * {
-  transition:
-    background-color 260ms var(--ease-out),
-    border-color 260ms var(--ease-out),
-    color 260ms var(--ease-out) !important;
-}
-
 /* ── Page background gradient (fixed, so it stays put while scrolling) ── */
 :root {
-  --glow-1: rgb(214 120 60 / 0.17); /* warm peach, rising from bottom right */
-  --glow-2: rgb(190 140 80 / 0.12); /* soft amber, top right edge */
-}
-.dark {
-  --glow-1: rgb(240 116 71 / 0.15); /* ember orange, rising from bottom right */
+  --glow-1: rgb(196 181 253 / 0.12); /* lavender, rising from bottom right */
   --glow-2: rgb(88 76 190 / 0.16); /* deep blue-violet, top right edge */
 }
 
@@ -139,6 +107,89 @@ html.theme-fading * {
   .preview-row {
     animation: none;
   }
+}
+
+/* ── Page background: a barely-there blueprint grid across the whole site ── */
+:root {
+  --grid-line: rgb(235 231 222 / 0.007);
+  --grid-line-strong: rgb(235 231 222 / 0.014);
+}
+@utility side-grid {
+  background-image:
+    /* major lines every 4 cells */
+    linear-gradient(to right, var(--grid-line-strong) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line-strong) 1px, transparent 1px),
+    /* minor lines */
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size:
+    160px 160px,
+    160px 160px,
+    40px 40px,
+    40px 40px;
+  background-position: -1px -1px;
+  /* straight fades (no circular shapes): a bit fainter behind the centred content */
+  mask-image:
+    linear-gradient(to right, black 0%, rgb(0 0 0 / 0.3) 30%, rgb(0 0 0 / 0.3) 70%, black 100%),
+    /* uneven strength across the page, so it never reads as one flat even pattern */
+    linear-gradient(
+      172deg,
+      rgb(0 0 0 / 0.55) 0%,
+      rgb(0 0 0 / 0.95) 15%,
+      rgb(0 0 0 / 0.5) 32%,
+      black 48%,
+      rgb(0 0 0 / 0.6) 66%,
+      rgb(0 0 0 / 0.9) 80%,
+      rgb(0 0 0 / 0.5) 100%
+    );
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+
+@utility page-tint {
+  /* a soft lavender wash that drifts unevenly across the page in diagonal bands (no circles) */
+  background: linear-gradient(
+    115deg,
+    color-mix(in oklab, var(--accent) 7%, transparent) 0%,
+    color-mix(in oklab, var(--accent) 3.5%, transparent) 26%,
+    color-mix(in oklab, var(--accent) 4.5%, transparent) 48%,
+    color-mix(in oklab, var(--accent) 3.5%, transparent) 66%,
+    color-mix(in oklab, var(--accent) 2%, transparent) 84%,
+    color-mix(in oklab, var(--accent) 6%, transparent) 100%
+  );
+}
+
+/* ── Whole-page dots: the top dot pattern, fainter, spread across the site ── */
+@utility page-dots {
+  background-image: radial-gradient(circle at center, rgb(235 231 222 / 0.046) 1px, transparent 1.3px);
+  background-size: 14px 14px;
+  background-position: center top;
+  /* slightly stronger in the middle than at the sides, and uneven down the page */
+  mask-image:
+    linear-gradient(to right, rgb(0 0 0 / 0.6) 0%, black 30%, black 70%, rgb(0 0 0 / 0.6) 100%),
+    linear-gradient(
+      172deg,
+      rgb(0 0 0 / 0.85) 0%,
+      black 18%,
+      rgb(0 0 0 / 0.55) 38%,
+      rgb(0 0 0 / 0.9) 58%,
+      rgb(0 0 0 / 0.5) 78%,
+      rgb(0 0 0 / 0.85) 100%
+    );
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+
+/* extra dots in the bottom-right corner, aligned with page-dots so they just brighten them */
+@utility corner-dots {
+  background-image: radial-gradient(circle at center, rgb(235 231 222 / 0.035) 1px, transparent 1.3px);
+  background-size: 14px 14px;
+  background-position: center top;
+  mask-image:
+    linear-gradient(to left, black 0%, transparent 45%),
+    linear-gradient(to top, black 0%, transparent 50%);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
 }
 
 /* ── Static dot grid (a still stand-in for Magic UI's flickering grid) ── */
@@ -281,10 +332,6 @@ html.theme-fading * {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  ::view-transition-old(root),
-  ::view-transition-new(root) {
-    animation: none;
-  }
   .cursor-blink,
   .pet-blink,
   .pet-bob,

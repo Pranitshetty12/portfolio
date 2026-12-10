@@ -3,36 +3,47 @@ import { useReducedMotion } from 'motion/react';
 import { cn } from '../lib/utils';
 
 /**
- * A pixel-art robot drawn from a character map, coloured with the theme
- * (it follows light/dark automatically).
- *   b = body   s = screen   m = mouth   a = antenna light
+ * A shaded graphite pixel-art robot drawn from a character map, with lavender
+ * lights and a faint lavender outline so it stands out on the dark page.
+ *   h = highlight   b = body   d = shadow   s = screen   m = mouth
+ *   a = antenna light   c = chest light
  *   L = left arm   D = right arm (down)   U = right arm (raised, used for waving)
  * The eyes are drawn separately so they can follow the pointer.
  */
 const ROBOT = [
   '......a......',
-  '......b......',
-  '..bbbbbbbbb..',
-  '..bsssssssb..',
-  '..bsssssssb..',
-  '..bsssssssb..',
-  '..bssmmmssb.U',
-  '..bbbbbbbbb.U',
-  '....bbbbb...U',
-  '.LbbbbbbbbbD.',
-  '.L.bbbbbbb.D.',
-  '...bb...bb...',
+  '......h......',
+  '..hhhhhhhhh..',
+  '..bsssssssd..',
+  '..bsssssssd..',
+  '..bsssssssd..',
+  '..bssmmmssd.U',
+  '..bbbbbbbbd.U',
+  '....dbbbd...U',
+  '.LhhhhhhhhdD.',
+  '.L.bbcbbbd.D.',
+  '...dd...dd...',
 ];
 
+// Graphite robot with pixel shading: h = top highlight, b = body, d = shadow side,
+// s = dark screen, c = lavender chest light. A faint lavender outline lifts it off the page.
+const BODY = '#2b2933';
 const COLORS: Record<string, string> = {
-  b: 'var(--ink)',
-  s: 'var(--card)',
-  m: 'var(--muted)',
+  h: '#45414f',
+  b: BODY,
+  d: '#1a1920',
+  s: '#0b0a0f',
+  m: 'color-mix(in oklab, var(--accent) 55%, #0b0a0f)',
   a: 'var(--accent)',
-  L: 'var(--ink)',
-  D: 'var(--ink)',
-  U: 'var(--ink)',
+  c: 'var(--accent)',
+  L: BODY,
+  D: BODY,
+  U: BODY,
 };
+const OUTLINE_COLOR = 'rgb(196 181 253 / 0.28)';
+const OUTLINE = ['1px 0', '-1px 0', '0 1px', '0 -1px']
+  .map((offset) => `drop-shadow(${offset} 0 ${OUTLINE_COLOR})`)
+  .join(' ');
 
 const GROUPS: Record<string, string> = { a: 'pet-antenna', D: 'arm-down', U: 'arm-up' };
 
@@ -60,6 +71,7 @@ function RobotSvg({ scale, look }: { scale: number; look: number }) {
       shapeRendering="crispEdges"
       aria-hidden="true"
       className="block"
+      style={{ filter: OUTLINE }}
     >
       {Object.entries(groups).map(([className, rects]) => (
         <g key={className || 'base'} className={className || undefined}>
@@ -68,7 +80,7 @@ function RobotSvg({ scale, look }: { scale: number; look: number }) {
       ))}
       {/* eyes: shifted left/right to look toward the pointer, and they blink */}
       <g transform={`translate(${look} 0)`} style={{ transition: 'transform 160ms ease-out' }}>
-        <g className="pet-blink">
+        <g className="pet-blink" style={{ filter: 'drop-shadow(0 0 0.6px var(--accent))' }}>
           <rect x={4} y={4} width={1} height={1} fill="var(--accent)" />
           <rect x={8} y={4} width={1} height={1} fill="var(--accent)" />
         </g>

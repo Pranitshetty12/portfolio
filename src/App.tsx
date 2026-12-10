@@ -1,9 +1,8 @@
 import { useCallback, useState } from 'react';
 import { LazyMotion, MotionConfig, domAnimation } from 'motion/react';
-import { FileText, FolderGit2, HomeIcon, Mail, Moon, Sun } from 'lucide-react';
+import { FileText, FolderGit2, HomeIcon, Mail } from 'lucide-react';
 import { portfolio } from './data/portfolio';
 import { useFileAvailable } from './hooks/useFileAvailable';
-import { useTheme } from './hooks/useTheme';
 import { BLUR_FADE_DELAY } from './lib/motion';
 import { getVisibleProjects, isEmail, isUsableUrl } from './lib/utils';
 import { BlurFade } from './components/BlurFade';
@@ -17,7 +16,6 @@ import { EmailToast } from './components/EmailToast';
 import { SideRail } from './components/SideRail';
 
 export default function App() {
-  const { theme, toggle } = useTheme();
   const projects = getVisibleProjects(portfolio.projects);
   const skills = (portfolio.skills ?? []).filter((s) => s.trim());
   // Intro sentence + About text, shown together as one short paragraph.
@@ -58,12 +56,13 @@ export default function App() {
 
         {/* soft background gradient behind the whole page */}
         <div aria-hidden="true" className="page-gradient pointer-events-none fixed inset-0 -z-10" />
-        {/* very faint orange wash rising from the bottom-right corner (diagonal fade, no circular edge),
-            mirroring the one in the top-left */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none fixed inset-y-0 right-0 z-0 w-96 bg-[linear-gradient(345deg,color-mix(in_oklab,var(--accent)_16%,transparent)_0%,color-mix(in_oklab,var(--accent)_8%,transparent)_22%,transparent_48%)] [mask-image:linear-gradient(to_left,black,transparent)]"
-        />
+        {/* whole-page background: barely-there blueprint grid */}
+        <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0">
+          <div className="page-tint absolute inset-0" />
+          <div className="side-grid absolute inset-0" />
+          <div className="page-dots absolute inset-0" />
+          <div className="corner-dots absolute inset-0" />
+        </div>
 
         {/* still dot grid along the top edge */}
         <div
@@ -103,7 +102,7 @@ export default function App() {
                     {skills.map((skill, i) => (
                       <li key={skill}>
                         <BlurFade delay={BLUR_FADE_DELAY * 6 + i * 0.05}>
-                          <span className="flex h-8 w-fit items-center rounded-xl bg-[radial-gradient(ellipse_at_center,rgb(232_150_95/0.1),rgb(232_150_95/0.03)_55%,transparent_80%)] px-4 font-mono text-sm font-medium text-ink">
+                          <span className="flex h-8 w-fit items-center rounded-xl bg-[radial-gradient(ellipse_at_center,rgb(196_181_253/0.1),rgb(196_181_253/0.03)_55%,transparent_80%)] px-4 font-mono text-sm font-medium text-ink">
                             {skill}
                           </span>
                         </BlurFade>
@@ -161,14 +160,6 @@ export default function App() {
               <FileText />
             </DockItem>
           )}
-          <DockSeparator />
-          <DockItem
-            label={theme === 'dark' ? 'Light theme' : 'Dark theme'}
-            onClick={toggle}
-            tooltipSide="right"
-          >
-            {theme === 'dark' ? <Sun /> : <Moon />}
-          </DockItem>
         </Dock>
 
         {hasEmail && (

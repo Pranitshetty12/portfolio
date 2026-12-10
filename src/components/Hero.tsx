@@ -64,7 +64,7 @@ export function Hero({ hasProjects, onEmailClick }: { hasProjects: boolean; onEm
             <ScrambleText
               text={firstName}
               replay={replay}
-              className="font-mono font-medium tracking-[-0.04em] text-accent"
+              className="font-mono font-medium tracking-[-0.04em] text-ink"
             />
           </span>
         </h1>

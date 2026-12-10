@@ -127,13 +127,6 @@ export function SideRail({
     // Only on screens ≥1440px: narrower than that, the left margin is too small and the rail
     // would overlap the page content.
     <div className="hidden min-[1440px]:block">
-      {/* very faint orange wash from the top-left corner: a soft diagonal fade (no circular edge),
-          masked so it also fades out toward the right and never reaches the rail */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-y-0 left-0 z-0 w-96 bg-[linear-gradient(165deg,color-mix(in_oklab,var(--accent)_10%,transparent)_0%,color-mix(in_oklab,var(--accent)_5%,transparent)_18%,transparent_40%)] [mask-image:linear-gradient(to_right,black,transparent)]"
-      />
-
       {/* middle: section navigator */}
       <nav
         aria-label="Page sections"
