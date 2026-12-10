@@ -4,7 +4,7 @@ import type { Portfolio } from '../types';
  * ───────────────────────────────────────────────────────────────
  *  ALL SITE CONTENT LIVES IN THIS FILE.
  *  Edit text, links, resume and projects here — no component changes needed.
- *  Lines marked PLACEHOLDER are drafts: rewrite them in your own words.
+ *  Sections with an empty value ('' or []) are hidden.
  * ───────────────────────────────────────────────────────────────
  */
 export const portfolio: Portfolio = {
@@ -38,7 +38,7 @@ export const portfolio: Portfolio = {
   seo: {
     title: 'Pranit Shetty',
     description:
-      'Pranit Shetty — software, with an interest in AI, distributed systems and backend engineering.',
+      'Pranit Shetty — Computer Science (Data Science) student building AI systems end to end, from the models to the backends that serve them.',
     // Set after deploying, e.g. 'https://pranitshetty.vercel.app'
     siteUrl: '',
   },
@@ -64,8 +64,8 @@ export const portfolio: Portfolio = {
     'Docker',
   ],
 
-  // DEMO — the certifications below are placeholders.
-  // Replace them with your own. An empty list [] hides the Certifications card.
+  // Each certificate links to its PDF in public/certificates/.
+  // An empty list [] hides the Certifications card.
   certifications: [
     {
       // Course 1 of the Deep Learning Specialization (certificate dated Dec 2026).
